@@ -1,3 +1,10 @@
-// COLLE ICI la config Firebase du projet partagé de l’écosystème Link (voir les étapes)
-const FB_CONFIG={apiKey:"VOTRE_API_KEY",authDomain:"VOTRE_PROJET.firebaseapp.com",projectId:"VOTRE_PROJET",storageBucket:"VOTRE_PROJET.appspot.com",messagingSenderId:"000000000000",appId:"VOTRE_APP_ID"};
+// Config Firebase partagée de l’écosystème Link (projet link-messenger-952eb)
+const FB_CONFIG={
+  apiKey:"AIzaSyAb0yCOtdU91YgEYAyQKxH-aN0eL7SazxE",
+  authDomain:"link-messenger-952eb.firebaseapp.com",
+  projectId:"link-messenger-952eb",
+  storageBucket:"link-messenger-952eb.firebasestorage.app",
+  messagingSenderId:"633240088719",
+  appId:"1:633240088719:web:35b88840e06b6d075200fa"
+};
 const ADMIN_EMAIL="pilotepower2@gmail.com";
