@@ -1,5 +1,6 @@
 /* Link Love : couche réelle (Firestore temps réel, profils, matchs, chat, PWA). Remplace le mode démo. */
 let U=[],SUBS={},ME=null,deferred=null;
+P.length=0;S.likedMe=[];S.unread={};S.chats={};
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const mid=(a,b)=>[a,b].sort().join("_");
 const seen=o=>+localStorage.getItem("ll_seen_"+o)||0;
