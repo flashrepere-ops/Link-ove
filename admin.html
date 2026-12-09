@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Link Love Admin</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icons/icon-192.png">
+<style>*{box-sizing:border-box;margin:0}body{background:radial-gradient(circle at 15% 5%,#4c1d95,#07031a 55%);color:#f5f3ff;font-family:system-ui,sans-serif;min-height:100vh;padding:16px;max-width:760px;margin:auto}
+button{font:inherit;color:#fff;border:0;cursor:pointer}.b{padding:12px 18px;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#d946ef);box-shadow:0 0 18px rgba(217,70,239,.5)}.b.s{padding:8px 12px;font-size:13px;background:#3b1a7a;box-shadow:none;border:1px solid #a855f7}.b.d{background:#7f1d1d;border-color:#ef4444}
+.c{background:rgba(48,18,104,.5);border:1px solid rgba(168,85,247,.55);border-radius:18px;box-shadow:0 0 16px rgba(168,85,247,.4);padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g .c{text-align:center}.g b{font-size:28px;display:block}
+.u{display:flex;gap:12px;align-items:center}.u img,.u i{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #c084fc;flex:none;background:#2e1065}.u div{flex:1;min-width:0}.u small{color:#c4b5fd;display:block;overflow:hidden;text-overflow:ellipsis}
+.l{background:linear-gradient(90deg,#c026d3,#f472b6);-webkit-background-clip:text;color:transparent;font-weight:800}input{width:100%;padding:12px;border-radius:12px;border:1px solid #a855f7;background:#12082e;color:#fff;margin-bottom:12px}</style></head><body>
+<h1>Link <span class="l">Love</span> - Administration</h1><p id="m" style="margin:12px 0;color:#c4b5fd">Chargement...</p><div id="x"></div><button class="b s" id="out" style="display:none" onclick="auth.signOut()">Se déconnecter</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(FB_CONFIG);const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s);let L=[];
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+auth.onAuthStateChanged(async u=>{
+ if(!u){$("#m").textContent="Connectez-vous avec le compte administrateur.";$("#out").style.display="none";$("#x").innerHTML='<button class="b" onclick="auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())">Se connecter avec Google</button>';return}
+ if((u.email||"").toLowerCase()!==ADMIN_EMAIL||!u.emailVerified){$("#m").textContent="Accès refusé pour "+u.email;$("#x").innerHTML="";$("#out").style.display="";return}
+ $("#out").style.display="";$("#m").textContent="Connecté : "+u.email;load()});
+async function load(){const[p,m,k]=await Promise.all([db.collection("linklove_profiles").get(),db.collection("linklove_matches").get(),db.collection("linklove_likes").get()]);
+ L=p.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?b.createdAt.toMillis():0)-(a.createdAt?a.createdAt.toMillis():0));draw(m.size,k.size)}
+function draw(m,k,q=""){const t=L.filter(x=>(x.name+x.city).toLowerCase().includes(q.toLowerCase()));
+ $("#x").innerHTML=`<div class="g"><div class="c"><b>${L.length}</b>Profils</div><div class="c"><b>${k}</b>Likes</div><div class="c"><b>${m}</b>Matchs</div></div><input placeholder="Rechercher un nom ou une ville" oninput="draw(${m},${k},this.value)" value="${esc(q)}">`+
+ t.map(x=>`<div class="c u">${x.photo?`<img src="${x.photo}">`:"<i></i>"}<div><b>${esc(x.name)}${x.age?", "+x.age:""}</b>${x.banned?" (banni)":x.hidden?" (masqué)":""}<small>${esc(x.city)}</small></div><button class="b s" onclick="act('${x.id}','hidden',${!x.hidden})">${x.hidden?"Afficher":"Masquer"}</button><button class="b s d" onclick="act('${x.id}','banned',${!x.banned})">${x.banned?"Débannir":"Bannir"}</button><button class="b s d" onclick="del('${x.id}')">Supprimer</button></div>`).join("")}
+async function act(id,f,v){await db.collection("linklove_profiles").doc(id).update({[f]:v});load()}
+async function del(id){if(!confirm("Supprimer ce profil définitivement ?"))return;await db.collection("linklove_profiles").doc(id).delete();load()}
+</script></body></html>
