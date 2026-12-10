@@ -1,4 +1,4 @@
-const C="linklove-v4",F=["./","index.html","real.js","firebase-config.js","manifest.json","icon-192.png","logo.png","logo_s.png","banner.jpg","couple.jpg","icon-512.png"];
+const C="linklove-v5",F=["./","index.html","real.js","firebase-config.js","manifest.json","icon-192.png","logo.png","theme.css","ui.js","m1.png","m2.png","m3.png","m4.png","m5.png","logo_s.png","banner.jpg","couple.jpg","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;

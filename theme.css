@@ -1,0 +1,50 @@
+/* Link Love : verre dépoli, fond soyeux, animations fluides avec rebond */
+:root{--ease:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+#app{background:linear-gradient(180deg,#0e0628 0%,#07031a 45%,#0b0422 100%)!important;isolation:isolate}
+#bgfx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bgfx svg{position:absolute;inset:0;width:100%;height:100%}
+.s{z-index:1;background:transparent;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.s::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.s.on{animation:none}
+.card,.qa button,.fld,.sb,.tabs,.acts .c,.rb,#nav,.chip,.stat,.cb input,.bb.th{
+ background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 42%,rgba(150,80,255,.08)),rgba(24,9,60,.50)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+ border:1px solid rgba(196,160,255,.34)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 24px rgba(139,92,246,.10),0 10px 28px rgba(3,0,20,.45),0 0 12px rgba(139,92,246,.12)!important}
+.chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 8px rgba(139,92,246,.12)!important;border-radius:999px}
+.tabs .a,.btn,#nav button.a,.me,.cb button{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 52%),linear-gradient(90deg,#6a3bf0,#c13ae6)!important}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(150,60,230,.38)!important;border:0}
+.btn.o{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.04)),rgba(24,9,60,.5)!important;border:1px solid rgba(196,160,255,.34)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(3,0,20,.4)!important}
+#nav button.a{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 14px rgba(150,70,240,.38)!important;border-radius:22px}
+.acts .big{background:radial-gradient(circle at 35% 30%,#f5a3ff,#c13ae6 45%,#6a3bf0)!important;box-shadow:inset 0 2px 6px rgba(255,255,255,.5),0 0 26px rgba(217,70,239,.45)!important;border:1px solid rgba(255,200,255,.6)!important}
+.ring{position:relative;display:grid;flex:none;padding:3px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 0 10px rgba(168,85,247,.35)}
+.ring .ph{border-radius:50%;background-size:cover!important;background-position:center;display:grid;place-items:center;font-weight:800;color:#fff;border:2px solid #14082f}
+.ring .dot{right:1px;bottom:3px}
+.vb{color:#a78bfa;display:inline-grid;vertical-align:middle}
+.hs{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}.hs>*{scroll-snap-align:start}
+.pc{border:1px solid rgba(196,160,255,.4);box-shadow:0 10px 26px rgba(3,0,20,.5),0 0 10px rgba(139,92,246,.18)}
+.pc .h{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3)}
+.ban-d{display:flex;gap:7px;justify-content:center;position:absolute;left:0;right:0;bottom:10px}
+.ban-d i{width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.28);transition:all .4s var(--ease)}.ban-d i.on{width:20px;background:#fff}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.av{box-shadow:0 0 8px rgba(192,132,252,.3)!important}
+/* animations */
+button,.btn,.card.li,.pc,.qa button,.so,.sb{transition:transform .38s var(--ease),filter .25s,box-shadow .3s}
+button:active,.btn:active,.card.li:active,.pc:active,.qa button:active,.so:active,.sb:active{transform:scale(.93)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.s.fresh>*{animation:rise .6s var(--ease) both}
+.s.fresh>*:nth-child(2){animation-delay:.05s}.s.fresh>*:nth-child(3){animation-delay:.1s}.s.fresh>*:nth-child(4){animation-delay:.15s}.s.fresh>*:nth-child(5){animation-delay:.2s}.s.fresh>*:nth-child(6){animation-delay:.25s}.s.fresh>*:nth-child(n+7){animation-delay:.3s}
+@keyframes beat{0%{transform:scale(1)}30%{transform:scale(1.4)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+.beat{animation:beat .6s var(--ease)}
+@keyframes bump{0%{transform:scale(.6) translateY(4px)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#nav button.a .i{animation:bump .5s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
+#ov.on>div{animation:pop .5s var(--ease)}
+#ov{transition:opacity .25s}
+#toast{transition:transform .5s var(--ease)}
+.bb{animation:pop .4s var(--ease)}
+#det.sw{transition:transform .45s var(--ease)}
+@keyframes drift{50%{transform:translateY(-8px) rotate(3deg)}}
+.sp{animation:drift 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
