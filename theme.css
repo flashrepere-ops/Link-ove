@@ -48,3 +48,6 @@ button:active,.btn:active,.card.li:active,.pc:active,.qa button:active,.so:activ
 @keyframes drift{50%{transform:translateY(-8px) rotate(3deg)}}
 .sp{animation:drift 4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.pc{width:31.5%!important;height:232px!important}.pc b{font-size:17px!important}.pc p{font-size:11px!important}.pc .btn{padding:9px!important;font-size:14px;gap:6px}.hs{gap:10px!important}
+.qa button{padding:10px 2px!important}.qa img{margin-bottom:2px}
