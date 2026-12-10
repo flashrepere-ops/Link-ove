@@ -58,5 +58,23 @@ button:active,.btn:active,.card.li:active,.pc:active,.qa button:active,.so:activ
 .s.fresh>*{animation:none!important}
 .s{contain:layout style}.hs>*,.card.li,.pc{contain:layout paint}
 .s,.hs{will-change:scroll-position}
-#inst{position:absolute;left:12px;right:12px;top:max(env(safe-area-inset-top),12px);z-index:12;display:flex;align-items:center;gap:12px;padding:12px;transform:translateY(-140%);transition:transform .6s var(--ease)}#inst.on{transform:none}
 .hero{height:54dvh}
+
+/* v8 : fluidité, notifications empilées, détails de design */
+*{touch-action:manipulation}
+#notes{position:absolute;left:12px;right:12px;top:max(env(safe-area-inset-top),12px);z-index:12;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#notes>.card{pointer-events:auto;display:block;transform:translateY(-150%);opacity:0;transition:transform .65s var(--ease),opacity .4s;padding:12px}
+#notes>#inst{display:flex;align-items:center;gap:12px}
+#notes>.card.on{transform:none;opacity:1}
+.fld:focus-within{border-color:rgba(216,180,254,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 3px rgba(168,85,247,.25)!important}
+input:-webkit-autofill{-webkit-text-fill-color:#fff;caret-color:#fff;transition:background-color 99999s}
+input,textarea{caret-color:#e879f9}
+.card.li{content-visibility:auto;contain-intrinsic-size:auto 88px}
+#nav{transform:translateZ(0)}
+@keyframes shine{to{background-position:-200% 0}}
+.sk{background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.04) 70%) 0 0/200% 100%;animation:shine 1.4s linear infinite;border-radius:22px;border:1px solid rgba(196,160,255,.2)}
+a{-webkit-tap-highlight-color:transparent}
+
+#notes>.card{background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(22,9,56,.97)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.gr .pc{width:auto!important;height:250px!important}.gr .pc b{font-size:18px!important}.gr .pc p{font-size:12px!important}
+.li p{white-space:normal!important;overflow:visible!important}

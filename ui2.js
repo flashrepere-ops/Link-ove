@@ -35,28 +35,27 @@ notif=function(){const l=S.likedMe.map(byId).filter(Boolean),a=S.ann||[];
 /* ---- installation : notification dans l'app ---- */
 function showInst(){if(instOK()||sessionStorage.getItem("ll_instd")||$("#inst")||!S.uid)return;const d=document.createElement("div");d.id="inst";d.className="card";
  d.innerHTML=`<img src="icon-192.png" alt="" width="46" height="46" style="border-radius:12px;flex:none"><div style="flex:1;min-width:0"><b>Installer Link Love</b><p class="mut" style="font-size:12px;line-height:1.3">Ouvrez l’app en un toucher, comme une vraie application.</p></div><button class="btn" style="width:auto;padding:10px 16px;font-size:14px" onclick="instGo()">Installer</button><button onclick="instX()" style="color:#c4b5fd">${ic("x")}</button>`;
- $("#app").appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")))}
+ notes().appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")))}
 function instX(){sessionStorage.setItem("ll_instd","1");const d=$("#inst");if(d){d.classList.remove("on");setTimeout(()=>d.remove(),500)}}
 async function instGo(){instX();if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==="accepted")localStorage.setItem("ll_inst","1")}else installApp()}
 addEventListener("appinstalled",()=>localStorage.setItem("ll_inst","1"));
 
 /* ---- transitions ---- */
 {const g=go;go=function(id){g(id);const e=$("#"+id);if(e&&e.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const dx=["det","chat","signup","setup","welcome"].includes(id)?28:0;e.animate([{opacity:0,transform:`translate(${dx}px,${dx?0:14}px) scale(.985)`},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,1.25,.36,1)"})}
- if(id==="home")setTimeout(showInst,2400)}}
+ if(id==="home"){setTimeout(showInst,2400);setTimeout(showEco,4800)}}}
 SL[1].c="Demander le Boost";SL[1].s="Mettez votre profil en avant. L’administrateur valide votre demande.";
 
 /* ---- démarrage / écoute temps réel ---- */
 start=async function(u){if(!db){toast("Configuration Firebase manquante");return}
  try{const b=await db.collection("banned").doc(u.uid).get();if(b.exists){toast("Compte suspendu");fb.signOut();return}}catch(e){}
- S={...S,uid:u.uid,name:u.name||"Membre",email:u.email||"",likes:[],supers:[],passed:[],matches:[],chats:{},likedMe:[],unread:{},req:{},ann:[],day:"",lc:0,sc:0};
- db.collection("users").doc(u.uid).set({displayName:S.name,email:S.email,photoURL:u.photo||"",apps:firebase.firestore.FieldValue.arrayUnion("link-love"),lastSeen:TS()},{merge:true}).catch(()=>{});
+ S={...S,uid:u.uid,name:u.name||"Membre",email:u.email||"",likes:[],supers:[],passed:[],matches:[],chats:{},likedMe:[],unread:{},req:{},ann:[],day:"",lc:0,sc:0,loaded:0,eco:null};
  try{const d=await db.collection("linklove_profiles").doc(u.uid).get();ME=d.exists?d.data():null;
   if(ME&&ME.banned){toast("Compte suspendu");fb.signOut();return}
   listen();loadPh(u.uid);if(!ME||!ME.thumb)setup();else go("home");clearInterval(HB);HB=setInterval(beat,60000);beat()
  }catch(e){toast("Erreur Firestore : vérifiez les règles")}};
 logout=function(){U.forEach(f=>f());U=[];clearInterval(HB);P.length=0;PHC={};fb&&fb.signOut();S.uid="";go("welcome")};
 listen=function(){U.forEach(f=>f());U=[];Object.values(SUBS).forEach(f=>f());SUBS={};const c=n=>db.collection(n);
- U.push(c("linklove_profiles").orderBy("lastSeen","desc").limit(60).onSnapshot(s=>{P.length=0;s.forEach(d=>{const x=d.data();if(d.id!==S.uid&&!x.hidden&&!x.banned&&x.name&&x.thumb)P.push(prof(d.id,x))});rf()}));
+ U.push(c("linklove_profiles").orderBy("lastSeen","desc").limit(60).onSnapshot(s=>{S.loaded=1;P.length=0;s.forEach(d=>{const x=d.data();if(d.id!==S.uid&&!x.hidden&&!x.banned&&!x.paused&&x.name&&x.thumb)P.push(prof(d.id,x))});rf()}));
  U.push(c("linklove_profiles").doc(S.uid).onSnapshot(d=>{if(d.exists){ME=d.data();if(ME.banned){toast("Compte suspendu");logout();return}}rf()}));
  U.push(c("linklove_likes").where("to","==",S.uid).onSnapshot(s=>{S.likedMe=s.docs.map(d=>d.data().from);rf()}));
  U.push(c("linklove_likes").where("from","==",S.uid).onSnapshot(s=>{S.likes=[];S.supers=[];s.forEach(d=>{const x=d.data();(x.sup?S.supers:S.likes).push(x.to)});rf()}));
@@ -142,4 +141,53 @@ $("#profil").innerHTML=`<div class="hero" style="${bgF({photo:ph[0]})};height:46
 <div class="card" style="padding:14px;margin-top:12px"><b class="row" style="gap:10px;margin-bottom:6px">${IM("person",28)}À propos de moi</b><p style="line-height:1.45;color:#e9d5ff;font-size:15px">${m.about||"Ajoutez une description pour vous présenter."}</p></div>
 <div class="card" style="padding:14px;margin-top:12px"><b class="row" style="gap:10px">${IM("star",28)}Centres d’intérêt</b><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${m.int.length?m.int.map(tg).join(""):`<span class="mut" style="font-size:14px">Aucun intérêt renseigné</span>`}</div></div>
 ${ph.length>1?`<div class="card" style="padding:14px;margin-top:12px"><b class="row" style="gap:10px;margin-bottom:10px">${ic("gal")} Mes photos</b><div class="hs">${ph.map(u=>`<div style="flex:none;width:92px;aspect-ratio:3/4;border-radius:14px;background:url('${u}') center/cover;border:1px solid rgba(196,160,255,.4)"></div>`).join("")}</div></div>`:""}
-<div style="margin-top:14px">${row(IM("qbolt",36),"Boost",bs,"boost()")}${row(IM("qgem",36),"Premium",ps,"prem()")}${row(IM("qusers",36),"Inviter des amis","Partagez Link Love","invite()")}${adm?`<a class="card li" style="text-decoration:none;color:#fff" href="admin.html">${IM("shield",36)}<div><b>Espace administrateur</b><p class="mut">Gérer les membres, demandes et signalements</p></div>${ic("ar")}</a>`:""}${row(`<span style="width:36px;display:grid;place-items:center;color:#c4b5fd">${ic("lg")}</span>`,"Se déconnecter",esc(S.email||S.name),"logout()")}</div>`};
+${ecoCard()}<div style="margin-top:14px">${row(IM("qbolt",36),"Boost",bs,"boost()")}${row(IM("qgem",36),"Premium",ps,"prem()")}${row(IM("qusers",36),"Inviter des amis","Partagez Link Love","invite()")}${row(`<span style="width:36px;display:grid;place-items:center;color:#c4b5fd">${ic("eo")}</span>`,ME.paused?"Réactiver mon profil":"Mettre mon profil en pause",ME.paused?"Votre profil est masqué pour les autres":"Vous n’apparaissez plus dans les profils","pauseT()")}${adm?`<a class="card li" style="text-decoration:none;color:#fff" href="admin.html">${IM("shield",36)}<div><b>Espace administrateur</b><p class="mut">Gérer les membres, demandes et signalements</p></div>${ic("ar")}</a>`:""}${row(`<span style="width:36px;display:grid;place-items:center;color:#c4b5fd">${ic("lg")}</span>`,"Se déconnecter",esc(S.email||S.name),"logout()")}${row(`<span style="width:36px;display:grid;place-items:center;color:#f87171">${ic("x")}</span>`,"Supprimer mon compte Link Love","Efface mon profil et mes photos","delAsk()")}</div>`};
+
+/* ================= v8 : écosystème, fluidité, compte ================= */
+const NOVA_URL="";/* colle ici l’adresse de Nova World pour afficher le bouton Ouvrir / Créer */
+try{db&&db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+const notes=()=>{let n=$("#notes");if(!n){n=document.createElement("div");n.id="notes";$("#app").appendChild(n)}return n};
+const SKEL=()=>`<div class="hs">${[0,1,2].map(()=>`<div class="pc sk" style="box-shadow:none"></div>`).join("")}</div>`;
+const LL_KEYS=["displayName","email","photoURL","apps","lastSeen"];
+async function ecoCheck(){const g=async c=>{try{const d=await db.collection(c).doc(S.uid).get();return d.exists?d.data():null}catch(e){return null}};
+ const u=await g("users"),nu=await g("nova_users"),w=await g("wallets"),ap=u&&u.apps||[];
+ const msg=!!u&&(Object.keys(u).some(k=>!LL_KEYS.includes(k))||ap.some(a=>a!=="link-love")),nova=ap.some(a=>/nova/i.test(a))||!!nu||!!w;
+ S.eco={msg,nova};rf();return S.eco}
+const ecoRow=(k,l,ok,url)=>`<div class="row" style="gap:12px;margin-top:12px">${IM(k,38,k==="t2"?"border-radius:50%":"border-radius:11px")}<div style="flex:1;min-width:0"><b style="font-size:14px">${l}</b><p style="font-size:12px;color:${ok?"#4ade80":"#fbbf24"}">${ok?"Compte trouvé":"Pas encore de compte"}</p></div>${url?`<a class="chip" style="color:#fff;text-decoration:none" href="${url}" target="_blank" rel="noopener">${ok?"Ouvrir":"Créer"}</a>`:""}</div>`;
+const ecoBody=r=>ecoRow("t1","Link Messenger",r.msg,MSGR)+ecoRow("t2","Nova World",r.nova,NOVA_URL);
+function ecoCard(){const r=S.eco;return `<div class="card" style="padding:14px;margin-top:12px"><div class="row" style="justify-content:space-between"><b>Écosystème Link</b><button class="chip" style="padding:5px 12px;font-size:12px" onclick="ecoCheck()">Vérifier</button></div><p class="mut" style="font-size:12px;margin-top:2px">Même compte Google pour toutes les apps Link.</p>${r?ecoBody(r):`<p class="mut" style="margin-top:12px;font-size:13px">Vérification en cours...</p>`}</div>`}
+function noteX(id){const d=$("#"+id);if(d){d.classList.remove("on");setTimeout(()=>d.remove(),600)}}
+async function showEco(){if(!S.uid||sessionStorage.getItem("ll_eco")||$("#eco"))return;sessionStorage.setItem("ll_eco","1");const r=await ecoCheck(),d=document.createElement("div");d.id="eco";d.className="card";
+ d.innerHTML=`<div class="row" style="justify-content:space-between"><b>${r.msg&&r.nova?"Vos comptes Link sont reliés":"Votre écosystème Link"}</b><button onclick="noteX('eco')" style="color:#c4b5fd">${ic("x")}</button></div><p class="mut" style="font-size:12px;margin-top:2px">Même compte Google pour toutes les apps Link.</p>${ecoBody(r)}`;
+ notes().appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));setTimeout(()=>noteX("eco"),20000)}
+
+/* like / passer : réponse immédiate, réseau en arrière-plan */
+function limitModal(sup){$("#ov").innerHTML=`<div class="card"><div style="display:grid;justify-items:center">${IM("qgem",64)}</div><h3 style="margin-top:6px">Limite du jour atteinte</h3><p class="mut" style="margin:12px 0 20px;line-height:1.6">${sup?"Vous avez utilisé vos Super Likes du jour.":"Vous avez utilisé vos 30 likes du jour."} Passez Premium pour en avoir beaucoup plus.</p><button class="btn" onclick="prem()">Voir Premium</button><button class="btn o" style="margin-top:10px" onclick="ov()">Fermer</button></div>`;ov(1)}
+function fly(dir,cb){const e=$("#det");if(!e.animate||matchMedia("(prefers-reduced-motion: reduce)").matches){cb();return}const cur=getComputedStyle(e).transform;e.classList.remove("sw");
+ const a=e.animate([{transform:cur==="none"?"none":cur,opacity:1},{transform:`translateX(${dir*120}%) rotate(${dir*16}deg)`,opacity:0}],{duration:270,easing:"cubic-bezier(.4,0,.8,.6)",fill:"forwards"});
+ a.onfinish=()=>{e.style.transform="";cb();a.cancel();e.animate([{opacity:0,transform:"translateY(26px) scale(.97)"},{opacity:1,transform:"none"}],{duration:450,easing:"cubic-bezier(.22,1.25,.36,1)"})}}
+like=function(id,sup,st){const p=byId(id);if(!p||!S.uid)return;const q=quota();if(sup?q.s<=0:q.l<=0){limitModal(sup);return}
+ const b=document.querySelector("#det.on .acts .big");if(b){b.classList.remove("beat");void b.offsetWidth;b.classList.add("beat")}
+ bump(sup);const arr=sup?S.supers:S.likes;arr.push(id);const mt=S.likedMe.includes(id),det=$("#det").classList.contains("on");
+ const rb=()=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1);toast("Action impossible, réessayez");rf()};
+ db.collection("linklove_likes").doc(S.uid+"_"+id).set({from:S.uid,to:id,sup:!!sup,at:TS()}).then(()=>mt?db.collection("linklove_matches").doc(mid(S.uid,id)).set({users:[S.uid,id],at:TS()}):0).catch(rb);
+ if(mt){if(!S.matches.includes(id))S.matches.push(id);match(p);return}
+ toast(sup?"Super Like envoyé":"Vous avez aimé "+p.n.replace(/&amp;/g,"&"));
+ if(st){rf()}else if(det)fly(1,next);else go(tab)};
+pass=function(id){if(!S.passed.includes(id))S.passed.push(id);db.collection("linklove_state").doc(S.uid).set({passed:S.passed.slice(-300)},{merge:true}).catch(()=>{});toast("Profil passé");$("#det").classList.contains("on")?fly(-1,next):go(tab)};
+
+/* préchargement des photos du profil suivant */
+{const d=R.det;R.det=()=>{d();const n=unseen().find(x=>x.id!==S.cur);if(n)setTimeout(()=>loadPh(n.id),400)}}
+
+/* rafraîchissement seulement si quelque chose a changé */
+const tm=x=>x&&x.toMillis?x.toMillis():0;let SIG="";
+const sigOf=()=>JSON.stringify([tab,P.map(p=>p.id+(p.on?1:0)+p.boost+p.plan+(p.verified?1:0)).join(),S.likedMe.length,S.likes.length,S.supers.length,S.passed.length,S.matches.join(),Object.values(S.unread).join(),Object.keys(S.chats).map(k=>(S.chats[k]||[]).length).join(),S.req,(S.ann||[]).length,ME?[ME.plan,ME.verified,ME.paused,(ME.thumb||"").length,tm(ME.boostUntil),tm(ME.planUntil)]:0,S.loaded,S.eco]);
+rf=function(){clearTimeout(rft);rft=setTimeout(()=>{nav();const on=document.querySelector(".s.on");if(!on||!["home","likes","inbox","matchs","profil"].includes(on.id)||!R[on.id])return;
+ if(document.activeElement&&on.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+ const s=sigOf();if(s===SIG)return;SIG=s;const y=on.scrollTop,hs=[...on.querySelectorAll(".hs")].map(h=>h.scrollLeft);R[on.id]();on.scrollTop=y;on.querySelectorAll(".hs").forEach((h,i)=>h.scrollLeft=hs[i]||0)},180)};
+{const g=go;go=function(id){SIG="";g(id)}}
+
+/* pause et suppression du compte */
+async function pauseT(){const v=!(ME&&ME.paused);try{await db.collection("linklove_profiles").doc(S.uid).update({paused:v});toast(v?"Profil en pause":"Profil visible à nouveau")}catch(e){toast("Action impossible")}}
+function delAsk(){$("#ov").innerHTML=`<div class="card"><h3>Supprimer mon compte Link Love ?</h3><p class="mut" style="margin:14px 0 20px;line-height:1.6">Votre profil, vos photos et vos préférences seront effacés. Votre compte Google et vos autres apps Link ne sont pas touchés.</p><button class="btn" style="background:linear-gradient(90deg,#b91c1c,#ef4444)!important" onclick="delDo()">Supprimer définitivement</button><button class="btn o" style="margin-top:10px" onclick="ov()">Annuler</button></div>`;ov(1)}
+async function delDo(){ov();try{const u=S.uid,c=n=>db.collection(n).doc(u);const l=await db.collection("linklove_likes").where("from","==",u).get();await Promise.all(l.docs.map(d=>d.ref.delete()));await Promise.all([c("linklove_photos").delete(),c("linklove_state").delete()]);await c("linklove_profiles").delete();toast("Compte Link Love supprimé");logout()}catch(e){toast("Suppression impossible, réessayez")}}
