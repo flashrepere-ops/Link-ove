@@ -12,7 +12,7 @@ bg=p=>{const u=p.thumb||p.photo;return u?`background:url('${u}') center/cover,#2
 prof=function(id,x){const e=esc,lt=x.lastSeen&&x.lastSeen.toMillis?x.lastSeen.toMillis():0,now=Date.now(),it=(x.interests||[]).map(e),m=k=>x[k]&&x[k].toMillis?x[k].toMillis():0;
  const act=x.plan&&x.plan!=="free"&&(!m("planUntil")||m("planUntil")>now),plan=act?x.plan:"free";
  const p={id,n:e(x.name),a:x.age||"",v:e(x.city),tags:it.slice(0,3),bio:e(x.bio),about:e(x.about||x.bio),int:it,plan,lvl:plan==="vip"?"VIP":plan==="premium"?"Premium":"Membre",verified:!!x.verified,thumb:x.thumb||"",photo:"",pn:x.pn||1,ls:lt,boost:m("boostUntil")>now?1:0,bu:m("boostUntil"),pu:m("planUntil")};
- Object.defineProperty(p,"on",{get(){return Date.now()-this.ls<150000},enumerable:true});return p};
+ Object.defineProperty(p,"on",{get(){return Date.now()-this.ls<150000},enumerable:true,configurable:true});return p};
 const beat=()=>{if(db&&S.uid&&ME&&ME.thumb&&!document.hidden)db.collection("linklove_profiles").doc(S.uid).set({lastSeen:TS()},{merge:true}).catch(()=>{})};
 document.addEventListener("visibilitychange",()=>{if(!db||!S.uid||!ME||!ME.thumb)return;document.hidden?db.collection("linklove_profiles").doc(S.uid).set({lastSeen:tsN(Date.now()-600000)},{merge:true}).catch(()=>{}):beat()});
 addEventListener("pagehide",()=>{if(db&&S.uid&&ME&&ME.thumb)db.collection("linklove_profiles").doc(S.uid).set({lastSeen:tsN(Date.now()-600000)},{merge:true}).catch(()=>{})});
