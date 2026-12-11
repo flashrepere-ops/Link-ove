@@ -24,7 +24,7 @@ setInterval(()=>{if(S.uid&&tab==="home")rf()},30000);
 /* ---- quotas, plan, notifications ---- */
 const today=()=>new Date().toISOString().slice(0,10);
 function quota(){const t=today(),pl=ME?prof(S.uid,ME).plan:"free",lc=S.day===t?S.lc:0,sc=S.day===t?S.sc:0;return{l:pl==="free"?30-lc:999,s:pl==="vip"?15-sc:pl==="premium"?5-sc:1-sc,pl}}
-function bump(sup){const t=today();if(S.day!==t){S.day=t;S.lc=0;S.sc=0}sup?S.sc++:S.lc++;db.collection("linklove_state").doc(S.uid).set({day:S.day,lc:S.lc,sc:S.sc},{merge:true}).catch(()=>{})}
+function bump(sup){bumpStat("likes");const t=today();if(S.day!==t){S.day=t;S.lc=0;S.sc=0}sup?S.sc++:S.lc++;db.collection("linklove_state").doc(S.uid).set({day:S.day,lc:S.lc,sc:S.sc},{merge:true}).catch(()=>{})}
 {const l=like;like=function(id,sup,st){const q=quota();if(sup?q.s<=0:q.l<=0){$("#ov").innerHTML=`<div class="card"><div style="display:grid;justify-items:center">${IM("qgem",64)}</div><h3 style="margin-top:6px">Limite du jour atteinte</h3><p class="mut" style="margin:12px 0 20px;line-height:1.6">${sup?"Vous avez utilisé vos Super Likes du jour.":"Vous avez utilisé vos 30 likes du jour."} Passez Premium pour en avoir beaucoup plus.</p><button class="btn" onclick="prem()">Voir Premium</button><button class="btn o" style="margin-top:10px" onclick="ov()">Fermer</button></div>`;ov(1);return}bump(sup);return l(id,sup,st)}}
 const seenA=()=>+localStorage.getItem("ll_ann")||0;
 const instOK=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone||localStorage.getItem("ll_inst")==="1";
@@ -57,11 +57,11 @@ logout=function(){U.forEach(f=>f());U=[];clearInterval(HB);P.length=0;PHC={};fb&
 listen=function(){U.forEach(f=>f());U=[];Object.values(SUBS).forEach(f=>f());SUBS={};const c=n=>db.collection(n);
  U.push(c("linklove_profiles").orderBy("lastSeen","desc").limit(60).onSnapshot(s=>{S.loaded=1;P.length=0;s.forEach(d=>{const x=d.data();if(d.id!==S.uid&&!x.hidden&&!x.banned&&!x.paused&&x.name&&x.thumb)P.push(prof(d.id,x))});rf()}));
  U.push(c("linklove_profiles").doc(S.uid).onSnapshot(d=>{if(d.exists){ME=d.data();if(ME.banned){toast("Compte suspendu");logout();return}}rf()}));
- U.push(c("linklove_likes").where("to","==",S.uid).onSnapshot(s=>{S.likedMe=s.docs.map(d=>d.data().from);rf()}));
+ U.push(c("linklove_likes").where("to","==",S.uid).onSnapshot(s=>{S.likedMe=s.docs.map(d=>d.data().from);S.likesAt={};s.docs.forEach(d=>S.likesAt[d.data().from]=tm(d.data().at)||Date.now());rf()}));
  U.push(c("linklove_likes").where("from","==",S.uid).onSnapshot(s=>{S.likes=[];S.supers=[];s.forEach(d=>{const x=d.data();(x.sup?S.supers:S.likes).push(x.to)});rf()}));
- U.push(c("linklove_matches").where("users","array-contains",S.uid).onSnapshot(s=>{S.matches=[];s.forEach(d=>{const o=d.data().users.find(x=>x!==S.uid);S.matches.push(o);sub(o,d.id)});rf()}));
- U.push(c("linklove_state").doc(S.uid).onSnapshot(d=>{const x=d.data()||{};S.passed=x.passed||[];S.day=x.day||"";S.lc=x.lc||0;S.sc=x.sc||0}));
- U.push(c("linklove_requests").where("uid","==",S.uid).onSnapshot(s=>{S.req={};s.forEach(d=>{const x=d.data();if(x.status==="pending")S.req[x.type]="pending"});rf()}));
+ U.push(c("linklove_matches").where("users","array-contains",S.uid).onSnapshot(s=>{S.matches=[];S.matchAt={};s.forEach(d=>{const o=d.data().users.find(x=>x!==S.uid);S.matches.push(o);S.matchAt[o]=tm(d.data().at)||Date.now();sub(o,d.id)});rf()}));
+ U.push(c("linklove_state").doc(S.uid).onSnapshot(d=>{const x=d.data()||{};S.passed=x.passed||[];S.favs=x.favs||[];S.day=x.day||"";S.lc=x.lc||0;S.sc=x.sc||0}));
+ U.push(c("linklove_requests").where("uid","==",S.uid).onSnapshot(s=>{S.req={};s.forEach(d=>{const x=d.data();if(x.status==="pending"){S.req[x.type]="pending";if(x.item)S.req[x.item]="pending"}});rf()}));
  U.push(c("linklove_announcements").orderBy("at","desc").limit(5).onSnapshot(s=>{S.ann=s.docs.map(d=>({text:d.data().text,at:d.data().at?d.data().at.toMillis():Date.now()}));rf()}))};
 sub=function(o,m){if(SUBS[m])return;SUBS[m]=db.collection("linklove_matches").doc(m).collection("messages").orderBy("at").limit(200).onSnapshot(s=>{
  S.chats[o]=s.docs.map(d=>({me:d.data().from===S.uid,t:esc(d.data().t)}));const open=$("#chat").classList.contains("on")&&S.cur===o;
@@ -85,8 +85,8 @@ function shareM(){const i=$("#mi");i.value="Continuons notre discussion sur Link
 R.chat=()=>{const p=byId(S.cur);if(!p){go("inbox");return}const c=S.chats[p.id]||[];
  $("#chat").innerHTML=`<div class="row" style="gap:12px;padding:max(env(safe-area-inset-top),14px) 14px 10px;border-bottom:1px solid rgba(196,160,255,.25)"><button class="rb" onclick="go('inbox')">${ic("bk")}</button>${AV(p,46)}<div style="flex:1"><b>${p.n}</b><p class="mut" style="font-size:12px">${p.on?"En ligne":"Hors ligne"}</p></div><button class="rb" onclick="openP('${p.id}')">${ic("user")}</button></div>
  ${localStorage.getItem("ll_mh_"+p.id)?"":`<div class="card" style="margin:10px 14px 0;padding:12px;display:flex;gap:12px;align-items:center;flex:none">${IM("t1",42,"border-radius:11px")}<div style="flex:1;min-width:0"><b style="font-size:14px">Continuez sur Link Messenger</b><p class="mut" style="font-size:12px;line-height:1.35">Poursuivez la discussion dans l’écosystème Link.</p><div class="row" style="gap:8px;margin-top:8px"><a class="chip" style="color:#fff;text-decoration:none" href="${MSGR}" target="_blank" rel="noopener">Ouvrir</a><button class="chip" onclick="shareM()">Envoyer le lien</button></div></div><button onclick="hideM('${p.id}')" style="color:#c4b5fd">${ic("x")}</button></div>`}
- <div id="msgs">${c.length?c.map(b=>`<div class="bb ${b.me?"me":"th"}">${lk(b.t)}</div>`).join(""):`<p class="mut ctr" style="margin-top:30px">Envoyez le premier message à ${p.n}.</p>`}</div><div class="cb"><input id="mi" placeholder="Écrire un message" maxlength="1000" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">${ic("sd")}</button></div>`;const m=$("#msgs");m.scrollTop=m.scrollHeight};
-R.inbox=()=>{const m=S.matches.map(byId).filter(Boolean);$("#inbox").innerHTML=`<h2 class="title" style="font-size:28px;margin:6px 0 16px">Messages</h2>${m.length?m.map(p=>{const c=S.chats[p.id]||[],l=c[c.length-1];return `<button class="card li" onclick="chatWith('${p.id}')">${AV(p,60)}<div><b>${p.n}</b><p class="mut">${l?l.t.replace(/https?:\/\/\S+/g,"lien"):"Dites bonjour à "+p.n}</p></div>${S.unread[p.id]?`<span class="badge" style="position:static">${S.unread[p.id]}</span>`:""}</button>`}).join(""):empty("Aucune conversation","Faites un match pour commencer à discuter.")}`};
+ <div id="msgs">${c.length?c.map(b=>`<div class="bb ${b.me?"me":"th"}">${bub(b.t)}</div>`).join(""):`<p class="mut ctr" style="margin-top:30px">Envoyez le premier message à ${p.n}.</p>`}</div><div class="cb"><input id="mi" placeholder="Écrire un message" maxlength="1000" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">${ic("sd")}</button></div>`;const m=$("#msgs");m.scrollTop=m.scrollHeight};
+R.inbox=()=>{const m=S.matches.map(byId).filter(Boolean);$("#inbox").innerHTML=`<h2 class="title" style="font-size:28px;margin:6px 0 16px">Messages</h2>${m.length?m.map(p=>{const c=S.chats[p.id]||[],l=c[c.length-1];return `<button class="card li" onclick="chatWith('${p.id}')">${AV(p,60)}<div><b>${p.n}</b><p class="mut">${l?pv(l.t):"Dites bonjour à "+p.n}</p></div>${S.unread[p.id]?`<span class="badge" style="position:static">${S.unread[p.id]}</span>`:""}</button>`}).join(""):empty("Aucune conversation","Faites un match pour commencer à discuter.")}`};
 
 /* ---- accueil de démarrage fidèle ---- */
 R.splash=()=>{const tl=(k,l,f,st="")=>`<div onclick="${f}" style="cursor:pointer"><b style="background:none;box-shadow:none;width:auto;height:auto">${IM(k,50,st)}</b>${l}</div>`;
@@ -171,7 +171,7 @@ like=function(id,sup,st){const p=byId(id);if(!p||!S.uid)return;const q=quota();i
  bump(sup);const arr=sup?S.supers:S.likes;arr.push(id);const mt=S.likedMe.includes(id),det=$("#det").classList.contains("on");
  const rb=()=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1);toast("Action impossible, réessayez");rf()};
  db.collection("linklove_likes").doc(S.uid+"_"+id).set({from:S.uid,to:id,sup:!!sup,at:TS()}).then(()=>mt?db.collection("linklove_matches").doc(mid(S.uid,id)).set({users:[S.uid,id],at:TS()}):0).catch(rb);
- if(mt){if(!S.matches.includes(id))S.matches.push(id);match(p);return}
+ if(mt){if(!S.matches.includes(id))S.matches.push(id);bumpStat("matches");match(p);return}
  toast(sup?"Super Like envoyé":"Vous avez aimé "+p.n.replace(/&amp;/g,"&"));
  if(st){rf()}else if(det)fly(1,next);else go(tab)};
 pass=function(id){if(!S.passed.includes(id))S.passed.push(id);db.collection("linklove_state").doc(S.uid).set({passed:S.passed.slice(-300)},{merge:true}).catch(()=>{});toast("Profil passé");$("#det").classList.contains("on")?fly(-1,next):go(tab)};
