@@ -144,17 +144,19 @@ ${ph.length>1?`<div class="card" style="padding:14px;margin-top:12px"><b class="
 ${ecoCard()}<div style="margin-top:14px">${row(IM("qbolt",36),"Boost",bs,"boost()")}${row(IM("qgem",36),"Premium",ps,"prem()")}${row(IM("qusers",36),"Inviter des amis","Partagez Link Love","invite()")}${row(`<span style="width:36px;display:grid;place-items:center;color:#c4b5fd">${ic("eo")}</span>`,ME.paused?"Réactiver mon profil":"Mettre mon profil en pause",ME.paused?"Votre profil est masqué pour les autres":"Vous n’apparaissez plus dans les profils","pauseT()")}${adm?`<a class="card li" style="text-decoration:none;color:#fff" href="admin.html">${IM("shield",36)}<div><b>Espace administrateur</b><p class="mut">Gérer les membres, demandes et signalements</p></div>${ic("ar")}</a>`:""}${row(`<span style="width:36px;display:grid;place-items:center;color:#c4b5fd">${ic("lg")}</span>`,"Se déconnecter",esc(S.email||S.name),"logout()")}${row(`<span style="width:36px;display:grid;place-items:center;color:#f87171">${ic("x")}</span>`,"Supprimer mon compte Link Love","Efface mon profil et mes photos","delAsk()")}</div>`};
 
 /* ================= v8 : écosystème, fluidité, compte ================= */
-const NOVA_URL="";/* colle ici l’adresse de Nova World pour afficher le bouton Ouvrir / Créer */
+const NOVA_URL="",ER_URL="";/* colle ici les adresses de Nova World et ER International pour afficher les boutons Ouvrir / Créer */
 try{db&&db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const notes=()=>{let n=$("#notes");if(!n){n=document.createElement("div");n.id="notes";$("#app").appendChild(n)}return n};
 const SKEL=()=>`<div class="hs">${[0,1,2].map(()=>`<div class="pc sk" style="box-shadow:none"></div>`).join("")}</div>`;
 const LL_KEYS=["displayName","email","photoURL","apps","lastSeen"];
 async function ecoCheck(){const g=async c=>{try{const d=await db.collection(c).doc(S.uid).get();return d.exists?d.data():null}catch(e){return null}};
- const u=await g("users"),nu=await g("nova_users"),w=await g("wallets"),ap=u&&u.apps||[];
- const msg=!!u&&(Object.keys(u).some(k=>!LL_KEYS.includes(k))||ap.some(a=>a!=="link-love")),nova=ap.some(a=>/nova/i.test(a))||!!nu||!!w;
- S.eco={msg,nova};rf();return S.eco}
+ const [u,nu,er,eco]=await Promise.all([g("users"),g("nova_users"),g("er_users"),g("ecosysteme")]);
+ const msg=(!!u&&(Object.keys(u).some(k=>!LL_KEYS.includes(k))||(u.apps||[]).some(a=>a!=="link-love")))||!!(eco&&eco.linkMessenger),nova=!!nu||!!(eco&&eco.nova);
+ S.eco={msg,nova,er:!!er};
+ if(S.uid&&ME&&ME.thumb)db.collection("ecosysteme").doc(S.uid).set({linkLove:true},{merge:true}).catch(()=>{});
+ rf();return S.eco}
 const ecoRow=(k,l,ok,url)=>`<div class="row" style="gap:12px;margin-top:12px">${IM(k,38,k==="t2"?"border-radius:50%":"border-radius:11px")}<div style="flex:1;min-width:0"><b style="font-size:14px">${l}</b><p style="font-size:12px;color:${ok?"#4ade80":"#fbbf24"}">${ok?"Compte trouvé":"Pas encore de compte"}</p></div>${url?`<a class="chip" style="color:#fff;text-decoration:none" href="${url}" target="_blank" rel="noopener">${ok?"Ouvrir":"Créer"}</a>`:""}</div>`;
-const ecoBody=r=>ecoRow("t1","Link Messenger",r.msg,MSGR)+ecoRow("t2","Nova World",r.nova,NOVA_URL);
+const ecoBody=r=>ecoRow("t1","Link Messenger",r.msg,MSGR)+ecoRow("t2","Nova World",r.nova,NOVA_URL)+ecoRow("t3","ER International",r.er,ER_URL);
 function ecoCard(){const r=S.eco;return `<div class="card" style="padding:14px;margin-top:12px"><div class="row" style="justify-content:space-between"><b>Écosystème Link</b><button class="chip" style="padding:5px 12px;font-size:12px" onclick="ecoCheck()">Vérifier</button></div><p class="mut" style="font-size:12px;margin-top:2px">Même compte Google pour toutes les apps Link.</p>${r?ecoBody(r):`<p class="mut" style="margin-top:12px;font-size:13px">Vérification en cours...</p>`}</div>`}
 function noteX(id){const d=$("#"+id);if(d){d.classList.remove("on");setTimeout(()=>d.remove(),600)}}
 async function showEco(){if(!S.uid||sessionStorage.getItem("ll_eco")||$("#eco"))return;sessionStorage.setItem("ll_eco","1");const r=await ecoCheck(),d=document.createElement("div");d.id="eco";d.className="card";
